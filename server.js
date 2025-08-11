@@ -9,6 +9,10 @@ const { generateResponse } = require('./src/service/ai.service');
 const httpServer = createServer(app);
 const io = new Server(httpServer, { /* options */ });
 
+const chatHistory = [
+    
+];
+
 io.on("connection", (socket) => {
     console.log("A user connected");
     socket.on("disconnect", () => {
@@ -16,9 +20,17 @@ io.on("connection", (socket) => {
     });
 
     socket.on("ai_message", async (data) => {
-        const response = await generateResponse(data.prompt);
+        chatHistory.push({
+            role: "user",
+            parts: [{ text: data.prompt }]
+        });
+        const response = await generateResponse(chatHistory);
         console.log("AI Response:", response);
 
+        chatHistory.push({
+            role: "model",
+            parts: [{ text: response }]
+        });
         socket.emit("ai_response", { response });
     });
 });
